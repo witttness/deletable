@@ -1,5 +1,5 @@
 # Managed by Extatic. Changes made here are replaced when the build settings are changed in Extatic.
-# extatic-config: 414f8a660dc15069d0c9ffbd013cd8a6208e95f0db55a8e07f29b732beef4f1b
+# extatic-config: c318aaaf6240009748781f5172c9767a7bc6a1ceec02e21d368bf385874c5078
 name: Publish site
 run-name: Extatic ${{ inputs.deployment_id || github.sha }}
 
@@ -31,7 +31,7 @@ jobs:
           node-version: "22"
       - name: Build site
         run: |
-          npm run build
+          exit 1
         env:
           EXTATIC_API_URL: ${{ vars.EXTATIC_API_URL }}
           EXTATIC_APP_ID: ${{ vars.EXTATIC_APP_ID }}
