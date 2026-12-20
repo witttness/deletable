@@ -1,0 +1,52 @@
+# Managed by Extatic. Changes made here are replaced when the build settings are changed in Extatic.
+# extatic-config: 414f8a660dc15069d0c9ffbd013cd8a6208e95f0db55a8e07f29b732beef4f1b
+name: Publish site
+run-name: Extatic ${{ inputs.deployment_id || github.sha }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      deployment_id:
+        description: Extatic deployment
+        required: false
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: extatic-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build site
+        run: |
+          npm run build
+        env:
+          EXTATIC_API_URL: ${{ vars.EXTATIC_API_URL }}
+          EXTATIC_APP_ID: ${{ vars.EXTATIC_APP_ID }}
+          EXTATIC_BUILD_KEY: ${{ secrets.EXTATIC_BUILD_KEY }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: "dist"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
